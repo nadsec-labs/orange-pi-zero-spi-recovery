@@ -78,6 +78,88 @@ The original SD installation demonstrated that a valid external loader can bypas
 
 The observed first-generation SPI image reached U-Boot without microSD and exposed a USB serial console (0525:A4A7), in the no-SD test record.
 
+### 3.1.1 Recovery from the 2026.07 boot failure
+
+The board initially contained an Armbian-derived U-Boot 2026.07 image. A boot failure was reported for that configuration. The existing 2-MiB NOR image was preserved and examined before selecting a replacement.
+
+Static inspection found U-Boot 2026.07 and SPL version strings in the original image, but no usbacm string. The stored console configuration referenced UART and USB keyboard input. ACM use in the original image was therefore not established.
+
+The recovery baseline was built from U-Boot v2024.01 (upstream commit 866ca972d6c3cabeaf6dbac431e8e08bb30b3c8e), using the ARM32 Orange Pi Zero defconfig. The initial corrected SPL/U-Boot binary measured 544,280 bytes, was embedded at the beginning of a 1-MiB SPI image, and was independently checked against that image byte-for-byte; the remaining 504,296 bytes were erased-state padding (0xFF).
+
+The USB console introduces a separate boot-blocking condition. Both [v2024.01](https://github.com/u-boot/u-boot/blob/v2024.01/drivers/usb/gadget/f_acm.c) and [v2026.07](https://github.com/u-boot/u-boot/blob/v2026.07/drivers/usb/gadget/f_acm.c) contain an ACM startup loop that waits for the host connection without a time limit. The older revision also lacks explicit UDC acquisition in that routine. The first recovery patch (zero-acm-patches.diff) therefore obtains the gadget controller before registering the ACM function, and adds a 5,000-ms limit inside the connection loop. UART remains available through console multiplexing. Section 3.4 presents the implementation.
+
+| Configuration | Evidence |
+|---|---|
+| Original 2026.07-based SPI firmware | Version signatures recovered; boot failure reported |
+| Patched 2024.01, first ACM image | U-Boot prompt reached without a microSD card; USB serial identified |
+| Patched 2024.01, menu10 | UART records show SPL loading from SPI, 512 MiB DRAM and the full U-Boot prompt |
+
+The patched image restored the observed boot path. Because both the baseline release and the console initialization changed, the experiment does not isolate the cause of the original 2026.07 failure.
+
+### 3.1.2 Failure propagation and binary-level verification of the ACM patch
+
+The original 2026.07 SPI backup contains the following independently located markers:
+
+| Flash offset | Bytes or decoded field | Interpretation |
+|---|---|---|
+| 0x000004 | 65 47 4F 4E 2E 42 54 30 | eGON.BT0 SPL signature |
+| 0x003FE6 | U-Boot SPL 2026.07 | SPL version marker |
+| 0x008020 | U-Boot 2026.07 | U-Boot version marker |
+| 0x057A4D, 0x0F178E | stdin=serial,usbkbd | Console configuration strings |
+
+These markers identify the firmware generation and the stored console configuration. They do not identify a faulting instruction. No crash program counter, exception register dump or failing SPL trace was recovered for the original 2026.07 image. The binary also does not contain the usbacm device name, so it would be incorrect to claim that the original image necessarily entered the ACM wait loop.
+
+The demonstrable defect addressed in the replacement firmware is a separate startup dependency. The relevant function is acm_stdio_start() in drivers/usb/gadget/f_acm.c. In the baseline [v2024.01 source](https://github.com/u-boot/u-boot/blob/v2024.01/drivers/usb/gadget/f_acm.c), ACM serial registration is followed by a connection loop with no elapsed-time exit. In the [v2026.07 source](https://github.com/u-boot/u-boot/blob/v2026.07/drivers/usb/gadget/f_acm.c), explicit UDC acquisition has been added upstream, but the unbounded connection loop remains.
+
+The replacement patch adds UDC acquisition and a deadline to the v2024.01 implementation. Source locations below refer to the inspected patched tree:
+
+| Source location | Operation | Consequence |
+|---|---|---|
+| f_acm.c:637–639 | uclass_get_device(UCLASS_USB_GADGET_GENERIC, 0, &console_udc) | Probe the controller before function registration; return on acquisition error |
+| f_acm.c:640–647 | Register the serial ACM function and establish its private instance | Return if the function setup fails |
+| f_acm.c:649–652 | Record get_timer(0); leave connection loop at elapsed time >= 5000 ms | Remove indefinite dependence on host enumeration |
+| f_acm.c:521–529 | Service gadget interrupts and read connected | Allow the UDC state to progress during the wait |
+| f_acm.c:370–381 | acm_set_alt(): start the data interface and set connected = true | Satisfy the connection condition when the data interface is configured |
+
+The connection flag is a Boolean field, not a byte stored at a fixed flash address. In the inspected 32-bit ARM build, the compiler accesses it at offset 0x1C (28 bytes) from struct f_acm. Its zero state means the data interface has not reached the connection condition; a nonzero state permits the startup path to return.
+
+**Disassembly of the physically tested menu10 firmware.** The preserved ELF and menu10 combined boot image have matching corresponding build artifacts. The combined image SHA-256 is 8134dcd72b846d8dcb404b07d57f9e0f6b8bbd2e8174af57ef7d8da0181bc5b7. Its legacy U-Boot header begins at SPI offset 0x8000, with magic bytes 27 05 19 56; the executable payload begins at 0x8040. The ELF is linked at 0x4A000000. For the inspected text section, the file offset is 0x8040 + (link address - 0x4A000000). These are link-time virtual addresses, not measured post-relocation program counters.
+
+| ELF link address | SPI image offset | Exact little-endian bytes | Decoded Thumb instruction |
+|---|---|---|---|
+| 0x4A029658 | 0x031698 | 80 20 | movs r0, #128 (configured UDC uclass ID) |
+| 0x4A02965C | 0x03169C | F5 F7 83 FC | bl uclass_get_device |
+| 0x4A02967E | 0x0316BE | 41 F2 87 37 | movw r7, #4999 |
+| 0x4A02968E | 0x0316CE | 33 7F | ldrb r3, [r6, #28] |
+| 0x4A029690 | 0x0316D0 | 00 2B | cmp r3, #0 |
+| 0x4A029692 | 0x0316D2 | DD D1 | bne (connection established) |
+| 0x4A02969A | 0x0316DA | B8 42 | cmp r0, r7 |
+| 0x4A02969C | 0x0316DC | D8 D8 | bhi (elapsed time > 4999) |
+| 0x4A0296A8 | 0x0316E8 | EC E7 | b (repeat connection loop) |
+
+All listed bytes were checked against both the combined menu10 image and its padded U-region artifact. In the first corrected 544,280-byte image, the same 41 F2 87 37 instruction sequence is present at offset 0x030DB6; the four bytes also match the 1-MiB SPI image. The different offsets illustrate why byte addresses cannot be transferred blindly between firmware revisions.
+
+The source threshold is 5000 decimal (0x1388). The compiler represents the equivalent unsigned comparison as elapsed time > 4999 (0x1387). Thus the immediate is encoded inside a 32-bit Thumb instruction rather than as an independent byte to overwrite.
+
+**Causal chain in the old ACM implementation:**
+
+~~~text
+main_loop()
+  -> run_preboot_environment_command()
+  -> console environment assignment
+  -> iomux_doenv() -> console_assign() -> console_setfile()
+  -> console_start() -> acm_stdio_start()
+  -> acm_connected() -> UDC interrupt servicing
+  -> connected remains 0 if no host configures the data interface
+  -> connection loop repeats
+  -> preboot cannot finish
+  -> bootdelay_process() / autoboot_command() cannot be reached
+~~~
+
+With the patch, controller acquisition is checked before registration and the wait exits either when the connected flag becomes nonzero or when the elapsed timer reaches five seconds. The loop retains cancellation and scheduling. This is a per-start deadline, not a measured upper bound for the complete boot duration. It protects the normal boot policy from an absent host without requiring the USB connector to be permanently attached.
+
+The original 2026.07 crash and the ACM defect must remain distinct: the latter is verified in source and the patched binary, while the initial failure has not been localized to that function.
+
 ### 3.2 U-Boot environment migration
 
 The menu10 patch to board/sunxi/board.c introduces a version-gated initialization step. The relevant code is not an unconditional reset of the persistent boot policy:
@@ -332,6 +414,51 @@ During early recovery development, U-Boot menu9 failed to access the SPI control
 This illustrates a stage-dependent distinction: BootROM can read an SPL from SPI and U-Boot can still fail to instantiate a usable SPI bus later. The U-Boot control FDT and the FDT handed to Linux describe different stages of the system, so enabling SPI in one does not automatically enable it in the other.
 
 The menu10 log records successful sf probe and reads at all three expected offsets. Binary examination of toolbox DTBs 11–13 finds Linux SPI0 disabled in each case. This is consistent with the final Linux kernel's MTD exclusion. Linux does not need to access SPI because the bootloader has already loaded it into DRAM.
+
+### 6.2.1 Reconstructing the menu9 SPI failure at byte level
+
+A second boot failure is localized much more precisely than the initial 2026.07 incident. The menu9 console record reports an invalid SPI bus (-19), followed by an attempted read and a data abort. The recovered patch history shows two independent hazards: a disabled Device Tree node and an unconditional command sequence.
+
+Direct extraction of the compiled U-Boot FDT from both preserved binary images yields:
+
+| Build | FDT start in image | Status value, absolute flash offset | Value length | Raw bytes (including NUL) |
+|---|---|---|---:|---|
+| menu9 | 0x07EAA0 | 0x0812EC | 9 | 64 69 73 61 62 6C 65 64 00 |
+| menu10 | 0x07EAA8 | 0x0812F4 | 5 | 6F 6B 61 79 00 |
+
+The property is /soc/spi@1c68000/status in each blob. Both have the same relative FDT data offset, 0x284C. The decoded strings change from disabled to okay. The FDT is structurally rebuilt: the string length, alignment and offsets change. This is not a one-byte substitution.
+
+The board-specific correction appears in sun8i-h2-plus-orangepi-zero-u-boot.dtsi at lines 4–5:
+
+~~~dts
+&spi0 {
+    status = "okay";
+};
+~~~
+
+The second change is in board/sunxi/board.c:872 of the menu10 source tree, in the toolbox command definition. The relevant separator bytes in the compiled string are independently located at offset 0x059AE1:
+
+| Build | Command prefix | Separator bytes |
+|---|---|---|
+| menu9 | sf probe 0; sf read ... | 3B 20 (semicolon, space) |
+| menu10 | sf probe 0 && sf read ... | 20 26 26 20 (space, two ampersands, space) |
+
+The old semicolon sequence runs the following read command even if probing fails. The new logical AND sequence requires successful probe and read operations before the next stage executes.
+
+**Failure chain in the inspected U-Boot 2024.01 source:**
+
+1. Device Tree marks SPI0 disabled. The driver-model bus lookup cannot find an available SPI0 device.
+2. drivers/spi/spi-uclass.c:337–341 calls uclass_get_device_by_seq() and returns a negative status. The observed -19 maps to ENODEV.
+3. drivers/mtd/spi/sf-uclass.c:81–85 returns the error without assigning the output device pointer.
+4. The v2024.01 command implementation in cmd/sf.c:136–139 calls spi_flash_probe_bus_cs() but does not check its returned status before accessing the output pointer. This is a source-level error-handling defect; a failed probe may leave an invalid device reference.
+5. The old menu9 command sequence also proceeds to sf read regardless of probe status. The controller failure is therefore propagated into the flash-access path instead of stopping the recovery attempt.
+6. The console records a data abort and processor reset. The exact faulting instruction and pointer value were not recovered. cmd/sf.c:597–600 normally rejects a null flash pointer, so a simple null-pointer dereference cannot be asserted solely from the observed exception.
+
+The menu10 correction enables SPI0 in the bootloader control FDT and enforces success-dependent command execution. It does not modify the upstream spi_flash_probe_bus_cs() error-handling code. In subsequent physical runs, the NOR part is identified and all three reads complete successfully before bootz starts Linux.
+
+The distinction is architectural: BootROM and SPL can load U-Boot from SPI using their own startup mechanisms while the full bootloader's driver-model SPI bus is unavailable. Successful initial boot therefore does not imply that SPI can be accessed by later commands.
+
+References: [U-Boot v2024.01 SPI bus lookup](https://github.com/u-boot/u-boot/blob/v2024.01/drivers/spi/spi-uclass.c), [SPI flash class](https://github.com/u-boot/u-boot/blob/v2024.01/drivers/mtd/spi/sf-uclass.c), [sf command implementation](https://github.com/u-boot/u-boot/blob/v2024.01/cmd/sf.c).
 
 ### 6.3 Kernel and Device Tree changes between menu12 and menu13
 
