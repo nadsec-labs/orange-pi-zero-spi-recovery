@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="245" viewBox="0 0 1120 245" role="img" aria-labelledby="title description">
+  <title id="title">Orange Pi Zero — SPI NOR recovery</title>
+  <desc id="description">Bootloader and recovery Linux separated from the removable operating system.</desc>
+  <rect x="0" y="0" width="1120" height="245" rx="14" fill="#192c3c"/>
+  <rect x="0" y="0" width="8" height="245" fill="#dca653"/>
+  <text x="34" y="38" fill="#b9c9d6" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="1.5">NADSEC LABS / EMBEDDED SYSTEMS</text>
+  <text x="34" y="95" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="39" font-weight="700">SPI NOR Recovery</text>
+  <text x="36" y="129" fill="#d7e4ea" font-family="Arial, Helvetica, sans-serif" font-size="21">Original Orange Pi Zero · Allwinner H2+ · ARMv7-A</text>
+  <line x1="35" y1="155" x2="1084" y2="155" stroke="#698294" stroke-width="1"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="36" y="189" fill="#e0b364" font-size="24" font-weight="700">2 MiB NOR</text>
+    <text x="36" y="215" fill="#c5d5df" font-size="16">Non-removable recovery storage</text>
+    <text x="400" y="189" fill="#e0b364" font-size="24" font-weight="700">U-Boot + Linux</text>
+    <text x="400" y="215" fill="#c5d5df" font-size="16">Bootloader, zImage and initramfs</text>
+    <text x="765" y="189" fill="#e0b364" font-size="24" font-weight="700">UART / USB ACM</text>
+    <text x="765" y="215" fill="#c5d5df" font-size="16">Independent maintenance paths</text>
+  </g>
+  <path d="M926 40h48v22h-48z M1002 40h48v22h-48z M974 51h28 M987 51v65" stroke="#e0b364" stroke-width="3" fill="none"/>
+  <rect x="956" y="115" width="62" height="24" rx="3" stroke="#c5d5df" stroke-width="2" fill="none"/>
+  <text x="950" y="35" fill="#c5d5df" text-anchor="middle" font-family="Arial" font-size="12">SPI</text>
+  <text x="1026" y="35" fill="#c5d5df" text-anchor="middle" font-family="Arial" font-size="12">SD</text>
+  <text x="987" y="131" fill="#c5d5df" text-anchor="middle" font-family="Arial" font-size="11">DRAM</text>
+</svg>

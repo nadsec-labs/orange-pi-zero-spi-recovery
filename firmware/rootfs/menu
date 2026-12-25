@@ -1,0 +1,152 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Orange Pi Zero toolbox menu (runs from SPI, console UART0)
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+set -o pipefail
+# Ctrl-C must not kill the menu (it would leave /tmp/busy locked); children get the default action again after exec
+trap : INT
+mkdir -p /mnt/usb /mnt/sd
+size_mib() { echo $(( $(cat /sys/block/$1/size 2>/dev/null || echo 0) / 2048 )); }
+model() { cat /sys/block/$1/device/name /sys/block/$1/device/model 2>/dev/null | head -1; }
+list_disks() {
+  echo "Disks:"
+  for d in /sys/block/mmcblk[0-9] /sys/block/sd[a-z]; do
+    [ -e "$d" ] || continue; n=${d##*/}
+    case $n in mmcblk*) k="SD  ";; *) k="USB ";; esac
+    echo "  /dev/$n  $k $(size_mib $n) MiB  $(model $n)"
+  done
+}
+# lock between the two consoles (UART0 and ttyGS0); the owner PID lets a lock left by a dead menu be removed
+locked() {
+  o=$(cat /tmp/busy/pid 2>/dev/null)
+  if [ -n "$o" ] && ! kill -0 "$o" 2>/dev/null; then rm -f /tmp/busy/pid; rmdir /tmp/busy 2>/dev/null; fi
+  if mkdir /tmp/busy 2>/dev/null; then echo $$ > /tmp/busy/pid; "$@"; rm -f /tmp/busy/pid; rmdir /tmp/busy
+  else echo "Another console is running an operation."; sleep 2; fi
+}
+pause() { printf "\nPress Enter..."; read x; }
+confirm_disk() { # $1 = /dev/xxx : user must retype its name
+  echo "TARGET: $1  ($(size_mib ${1##*/}) MiB, $(model ${1##*/}))"
+  printf "Type the device name (%s) to confirm, anything else cancels: " "$1"; read a
+  [ "$a" = "$1" ]
+}
+sd_dev() { [ -b /dev/mmcblk0 ] && [ "$(cat /sys/block/mmcblk0/device/type 2>/dev/null)" = SD ] && echo /dev/mmcblk0; }
+mount_usb() {
+  mountpoint -q /mnt/usb 2>/dev/null && return 0
+  grep -q " /mnt/usb " /proc/mounts && return 0
+  for p in /dev/sd[a-z][0-9] /dev/sd[a-z]; do
+    [ -b $p ] || continue
+    mount $p /mnt/usb 2>/dev/null && { echo "USB mounted: $p"; return 0; }
+  done
+  echo "No USB storage found (plug a FAT/ext4 key and retry)."; return 1
+}
+udc_info() {
+  for u in /sys/class/udc/*; do [ -e "$u" ] || continue
+    echo "USB gadget ${u##*/}: state=$(cat $u/state) speed=$(cat $u/current_speed)"; done
+  dmesg | grep -i -E "musb|gadget|udc|g_serial|ttyGS|phy" | head -6
+}
+do_info() {
+  clear 2>/dev/null; list_disks; echo; uname -a
+  echo; grep -E "mmcblk|sd[a-z]" /proc/partitions; echo; udc_info; pause
+}
+do_shell() {
+  # this menu is the session leader of its console, so the shell gets a real controlling tty (job control, Ctrl-C)
+  echo "Shell on this console (both consoles are locked meanwhile). Type exit to return to the menu."
+  sh; echo; echo "Back in the menu."
+}
+do_backup() {
+  S=$(sd_dev) || { echo "No SD card."; pause; return; }
+  mount_usb || { pause; return; }
+  printf "Backup name (file in USB root) [sd-backup, 0 = back]: "; read n; [ "$n" = 0 ] && return; n=${n:-sd-backup}
+  printf "Size in MiB to save (empty = whole card, %s MiB, 0 = back): " "$(size_mib mmcblk0)"; read m; [ "$m" = 0 ] && return
+  case "$n" in *[!A-Za-z0-9._-]*|.|..) echo "Invalid backup name."; pause; return;; esac
+  f=/mnt/usb/$n.img.gz
+  [ ! -e "$f" ] || { echo "Backup exists; choose a different name."; pause; return; }
+  case "$m" in *[!0-9]*) echo "Invalid size."; pause; return;; esac
+  echo "Writing $f ..."
+  if [ -n "$m" ]; then dd if="$S" bs=1M count="$m" | gzip -1 > "$f.part"
+  else dd if="$S" bs=1M | gzip -1 > "$f.part"; fi
+  if [ "$?" -ne 0 ]; then echo "Backup failed; partial file retained."; sync; pause; return; fi
+  mv "$f.part" "$f" || { echo "Cannot finalize backup."; pause; return; }
+  sync; ls -l $f; echo "SHA-256 of the archive:"; sha256sum $f | tee $f.sha256; pause
+}
+dec_cmd() { case $1 in *.gz) echo "gunzip -c";; *.xz) echo "xzcat";; *) echo "cat";; esac; }
+do_restore() {
+  S=$(sd_dev) || { echo "No SD card."; pause; return; }
+  mount_usb || { pause; return; }
+  echo "Images on USB:"; ls -l /mnt/usb | grep -E "\.(img|gz|xz)$"
+  printf "File name (empty or 0 = back): "; read f; { [ -z "$f" ] || [ "$f" = 0 ]; } && return; case "$f" in *[!A-Za-z0-9._-]*|.|..) echo "Invalid image name."; pause; return;; esac; f=/mnt/usb/$f
+  [ -f "$f" ] || { echo "File not found."; pause; return; }
+  d=$(dec_cmd "$f")
+  echo "Reading image (size + SHA-256)..."
+  sz=$($d "$f" | wc -c) || { echo "Cannot decode image."; pause; return; }
+  sum=$($d "$f" | sha256sum | cut -d' ' -f1) || { echo "Cannot hash image."; pause; return; }
+  [ "$sz" -gt 0 ] || { echo "Empty image."; pause; return; }
+  echo "Image: $sz bytes  SHA-256 $sum"
+  [ "$sz" -le $(( $(cat /sys/block/mmcblk0/size) * 512 )) ] || { echo "Image larger than the card."; pause; return; }
+  confirm_disk $S || { echo "Cancelled, nothing written."; pause; return; }
+  echo "Writing..."; if ! $d "$f" | dd of="$S" bs=1M; then echo "Write failed. Do not trust this card."; sync; pause; return; fi; sync
+  echo "Verifying..."; back=$(dd if=$S bs=1M 2>/dev/null | head -c $sz | sha256sum | cut -d' ' -f1)
+  [ "$back" = "$sum" ] && echo "OK: card matches the image." || echo "MISMATCH! Do not trust this card."
+  pause
+}
+find_boot() { # mount the SD partition that holds armbianEnv.txt on /mnt/sd
+  for p in /dev/mmcblk0p[0-9]; do
+    [ -b $p ] || continue; mount $p /mnt/sd 2>/dev/null || continue
+    [ -e /mnt/sd/boot/armbianEnv.txt ] || [ -e /mnt/sd/armbianEnv.txt ] && { echo $p; return 0; }
+    umount /mnt/sd
+  done; return 1
+}
+do_repair() {
+  p=$(find_boot) || { echo "No partition with armbianEnv.txt found on the SD."; pause; return; }
+  b=/mnt/sd/boot; [ -d $b ] || b=/mnt/sd
+  echo "Boot partition: $p"; ls $b | head -30
+  echo; echo "1) Show armbianEnv.txt  2) Edit it  3) Reset to defaults  0) Back"
+  printf "> "; read c
+  case $c in
+   0|"") umount /mnt/sd; return;;
+   1) cat $b/armbianEnv.txt;;
+   2) vi $b/armbianEnv.txt;;
+   3) u=$(blkid -s UUID -o value $p); printf "verbosity=1\nconsole=both\nrootdev=UUID=%s\nrootfstype=ext4\n" "$u" > $b/armbianEnv.txt.new
+      cat $b/armbianEnv.txt.new; printf "Replace armbianEnv.txt on %s? (yes, anything else = back): " "$p"; read a
+      if [ "$a" = yes ]; then cp $b/armbianEnv.txt $b/armbianEnv.txt.bak-toolbox; mv $b/armbianEnv.txt.new $b/armbianEnv.txt; echo Done; else rm $b/armbianEnv.txt.new; fi;;
+  esac
+  sync; umount /mnt/sd; pause
+}
+do_prepare() {
+  S=$(sd_dev) || { echo "No SD card."; pause; return; }
+  echo "1) Erase partition table + first MiB   2) New table: one FAT32 partition   0) Back"; printf "> "; read c
+  case $c in 0|"") return;; 1|2) confirm_disk $S || { echo "Cancelled."; pause; return; };; *) return;; esac
+  dd if=/dev/zero of=$S bs=1M count=1 2>/dev/null; sync
+  if [ "$c" = 2 ]; then
+    printf "o\nn\np\n1\n\n\nt\nc\nw\n" | fdisk $S >/dev/null 2>&1; sleep 1
+    mkfs.vfat -F 32 -n TOOLS ${S}p1 && echo "FAT32 partition created: ${S}p1"
+  else echo "Done."; fi; pause
+}
+do_readtest() {
+  S=$(sd_dev) || { echo "No SD card."; pause; return; }
+  total=$(( $(cat /sys/block/mmcblk0/size) / 2048 )); i=0; bad=0
+  echo "Reading $total MiB in 64 MiB steps..."
+  while [ $i -lt $total ]; do
+    if dd if=$S of=/dev/null bs=1M skip=$i count=64 2>/dev/null; then printf "%s MiB ok\r" $i; else echo "READ ERROR near $i MiB"; bad=$((bad+1)); fi
+    i=$((i+64))
+  done; echo; echo "Done: $bad error(s)."; pause
+}
+while :; do
+  clear 2>/dev/null
+  echo "=========================================="
+  echo "  orange-pi-zero-spi-recovery"
+  echo "=========================================="
+  echo " 1  Info (disks)"
+  echo " 2  Backup SD to USB"
+  echo " 3  Restore / flash image to SD"
+  echo " 4  Repair SD boot (armbianEnv.txt)"
+  echo " 5  Prepare SD (erase / new FAT32)"
+  echo " 6  SD read test"
+  echo " 7  Shell"
+  echo " 0  Back to the U-Boot menu (reboot)"
+  printf "\n> "; read c || { [ $? -gt 128 ] && continue; exit 0; }
+  case $c in
+    1) locked do_info;; 2) locked do_backup;; 3) locked do_restore;; 4) locked do_repair;; 5) locked do_prepare;; 6) locked do_readtest;;
+    7) locked do_shell;; 0) sync; reboot -f;;
+  esac
+done

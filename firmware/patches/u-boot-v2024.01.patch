@@ -1,0 +1,251 @@
+diff --git a/arch/arm/mach-sunxi/Kconfig b/arch/arm/mach-sunxi/Kconfig
+index a4a8d8e9..307d9926 100644
+--- a/arch/arm/mach-sunxi/Kconfig
++++ b/arch/arm/mach-sunxi/Kconfig
+@@ -1095,6 +1095,23 @@ config BLUETOOTH_DT_DEVICE_FIXUP
+ 	  The used address is "bdaddr" if set, and "ethaddr" with the LSB
+ 	  flipped elsewise.
+ 
++config SPL_SUNXI_LED_STATUS
++	bool "Control GPIO status LED within SPL"
++	depends on SPL_GPIO && SUNXI_GPIO
++
++if SPL_SUNXI_LED_STATUS
++
++config SPL_SUNXI_LED_STATUS_GPIO
++	int "GPIO number for GPIO status LED"
++	help
++	  GPIO number for the GPIO controlling the GPIO status LED in SPL.
++
++config SPL_SUNXI_LED_STATUS_ACTIVE_HIGH
++	bool "GPIO status LED is active high"
++	default y
++
++endif # SPL_SUNXI_LED_STATUS
++
+ source "board/sunxi/Kconfig"
+ 
+ endif
+diff --git a/board/sunxi/board.c b/board/sunxi/board.c
+index 8c12c8de..321dfba8 100644
+--- a/board/sunxi/board.c
++++ b/board/sunxi/board.c
+@@ -558,6 +558,22 @@ void sunxi_board_init(void)
+ {
+ 	int power_failed = 0;
+ 
++#ifdef CONFIG_SPL_SUNXI_LED_STATUS
++	{
++		/* SPL status LED, backported from U-Boot 2026.07 */
++		unsigned int led = CONFIG_SPL_SUNXI_LED_STATUS_GPIO;
++		unsigned int on = IS_ENABLED(CONFIG_SPL_SUNXI_LED_STATUS_ACTIVE_HIGH);
++		int i;
++
++		gpio_request(led, "gpio_led");
++		for (i = 0; i < 6; i++) {
++			gpio_direction_output(led, (i & 1) ? !on : on);
++			udelay(100000);
++		}
++		gpio_direction_output(led, on);
++	}
++#endif
++
+ #ifdef CONFIG_LED_STATUS
+ 	if (IS_ENABLED(CONFIG_SPL_DRIVERS_MISC))
+ 		status_led_init();
+@@ -845,6 +861,25 @@ int misc_init_r(void)
+ 
+ int board_late_init(void)
+ {
++	/* Version-gated menu environment migration; RAM only until saveenv */
++	if (strcmp(env_get("bios_version") ? env_get("bios_version") : "", "7")) {
++		env_set("bios_version", "7");
++		env_set("boot_targets", "mmc0 usb0");
++		env_set("bootcmd", "if mmc dev 0; then setenv bootmenu_default 1; bootmenu 8; else setenv bootmenu_default 0; bootmenu -1; fi");
++		env_set("mainmenu", "setenv bootmenu_default 0; bootmenu -1");
++		env_set("menu", "run mainmenu");
++		env_set("bios_info", "version; bdinfo; mmc list; usb tree; sf probe; echo Console: USB OTG CDC ACM and UART; askenv _k \"Press Enter to return to the menu\"; run mainmenu");
++		env_set("toolbox", "sf probe 0 && sf read 0x42000000 0x90000 0x60000 && sf read 0x42060000 0x100000 0xe9000 && sf read 0x49000000 0x1e9000 0x7800 && setenv bootargs console=ttyS0,115200 rdinit=/init loglevel=3 && bootz 0x42000000 - 0x49000000; echo Toolbox failed; sleep 3; run mainmenu");
++		env_set("bootmenu_0", "Information and media=run bios_info");
++		env_set("bootmenu_1", "Automatic boot: SD then USB=run distro_bootcmd; echo Boot failed; sleep 3; run mainmenu");
++		env_set("bootmenu_2", "Boot from SD=run bootcmd_mmc0; echo Boot failed; sleep 3; run mainmenu");
++		env_set("bootmenu_3", "Boot from USB=usb start; run bootcmd_usb0; echo Boot failed; sleep 3; run mainmenu");
++		env_set("bootmenu_4", "Priority SD then USB - save=setenv boot_targets mmc0 usb0; saveenv; echo Saved.; sleep 2; run mainmenu");
++		env_set("bootmenu_5", "Priority USB then SD - save=setenv boot_targets usb0 mmc0; saveenv; echo Saved.; sleep 2; run mainmenu");
++		env_set("bootmenu_6", "Toolbox (SD repair, backup, restore)=run toolbox");
++		env_set("bootmenu_7", "Reboot=reset");
++	}
++
+ #ifdef CONFIG_USB_ETHER
+ 	usb_ether_init();
+ #endif
+diff --git a/cmd/bootmenu.c b/cmd/bootmenu.c
+index 987b1688..3b9538fd 100644
+--- a/cmd/bootmenu.c
++++ b/cmd/bootmenu.c
+@@ -63,6 +63,8 @@ static char *bootmenu_getoption(unsigned short int n)
+ 	return env_get(name);
+ }
+ 
++extern int bootmenu_idle_redraw;
++
+ static void bootmenu_print_entry(void *data)
+ {
+ 	struct bootmenu_entry *entry = data;
+@@ -72,15 +74,13 @@ static void bootmenu_print_entry(void *data)
+ 	 * Move cursor to line where the entry will be drown (entry->num)
+ 	 * First 3 lines contain bootmenu header + 1 empty line
+ 	 */
+-	printf(ANSI_CURSOR_POSITION, entry->num + 4, 7);
++	printf(ANSI_CURSOR_POSITION, entry->num + 4, 4);
+ 
+-	if (reverse)
+-		puts(ANSI_COLOR_REVERSE);
++	puts(reverse ? "\e[1;30;46m > " : "\e[0;37m   ");
+ 
+-	printf("%s", entry->title);
++	printf("%-40s", entry->title);
+ 
+-	if (reverse)
+-		puts(ANSI_COLOR_RESET);
++	puts(ANSI_COLOR_RESET);
+ }
+ 
+ static char *bootmenu_choice_entry(void *data)
+@@ -113,6 +113,12 @@ static char *bootmenu_choice_entry(void *data)
+ 				++menu->active;
+ 			/* no menu key selected, regenerate menu */
+ 			return NULL;
++		case BKEY_NONE:
++			if (bootmenu_idle_redraw) {
++				bootmenu_idle_redraw = 0;
++				return NULL;
++			}
++			break;
+ 		case BKEY_SELECT:
+ 			iter = menu->first;
+ 			for (i = 0; i < menu->active; ++i)
+@@ -428,7 +434,7 @@ static void menu_display_statusline(struct menu *m)
+ 	printf(ANSI_CURSOR_POSITION, 1, 1);
+ 	puts(ANSI_CLEAR_LINE);
+ 	printf(ANSI_CURSOR_POSITION, 2, 3);
+-	puts("*** U-Boot Boot Menu ***");
++	puts("\e[1;37;44m   orange-pi-zero-spi-recovery                 \e[0m");
+ 	puts(ANSI_CLEAR_LINE_TO_END);
+ 	printf(ANSI_CURSOR_POSITION, 3, 1);
+ 	puts(ANSI_CLEAR_LINE);
+@@ -437,7 +443,7 @@ static void menu_display_statusline(struct menu *m)
+ 	printf(ANSI_CURSOR_POSITION, menu->count + 5, 1);
+ 	puts(ANSI_CLEAR_LINE);
+ 	printf(ANSI_CURSOR_POSITION, menu->count + 6, 3);
+-	puts("Press UP/DOWN to move, ENTER to select, ESC to quit");
++	puts("\e[33mUp/Down: choose   Enter: select   Esc: console\e[0m");
+ 	puts(ANSI_CLEAR_LINE_TO_END);
+ 	printf(ANSI_CURSOR_POSITION, menu->count + 7, 1);
+ 	puts(ANSI_CLEAR_LINE);
+diff --git a/common/menu.c b/common/menu.c
+index b55cf7b9..cfa89e7e 100644
+--- a/common/menu.c
++++ b/common/menu.c
+@@ -523,18 +523,36 @@ enum bootmenu_key bootmenu_conv_key(int ichar)
+ 	return key;
+ }
+ 
++static int redraws;
++int bootmenu_idle_redraw;
++
+ enum bootmenu_key bootmenu_loop(struct bootmenu_data *menu,
+ 				struct cli_ch_state *cch)
+ {
+ 	enum bootmenu_key key;
+ 	int c;
++	bool lone_esc = false;
+ 
+ 	c = cli_ch_process(cch, 0);
+ 	if (!c) {
++		int esc_wait = 0;
++		int idle = 0;
++
+ 		while (!c && !tstc()) {
+ 			schedule();
+ 			mdelay(10);
++			/* ESC_USB_LATENCY : attendre la suite d'une séquence ESC [ A/B (console USB) */
++			if (cch->esc_len && esc_wait++ < 20)
++				continue;
+ 			c = cli_ch_process(cch, -ETIMEDOUT);
++			if (c == 0x1b)
++				lone_esc = true;
++			/* MENU_REDRAW : le terminal USB s'ouvre après le 1er affichage, redessiner toutes les 3 s (max 2 min) */
++			if (!c && !cch->esc_len && ++idle >= 300 && redraws < 40) {
++				redraws++;
++				bootmenu_idle_redraw = 1;
++				return BKEY_NONE;
++			}
+ 		}
+ 		if (!c) {
+ 			c = getchar();
+@@ -542,6 +560,10 @@ enum bootmenu_key bootmenu_loop(struct bootmenu_data *menu,
+ 		}
+ 	}
+ 
++	/* ESC_STRAY : une séquence ESC invalide (ex. réponse ESC[24;80R du terminal) ne doit pas quitter le menu */
++	if (c == 0x1b && !lone_esc)
++		c = 0;
++
+ 	key = bootmenu_conv_key(c);
+ 
+ 	return key;
+diff --git a/drivers/usb/gadget/f_acm.c b/drivers/usb/gadget/f_acm.c
+index de42e018..411ea066 100644
+--- a/drivers/usb/gadget/f_acm.c
++++ b/drivers/usb/gadget/f_acm.c
+@@ -19,6 +19,9 @@
+ #include <stdio_dev.h>
+ #include <version.h>
+ #include <watchdog.h>
++#include <time.h>
++#include <dm.h>
++#include <dm/uclass.h>
+ 
+ #include <linux/usb/ch9.h>
+ #include <linux/usb/gadget.h>
+@@ -624,11 +627,16 @@ static void acm_stdio_puts(struct stdio_dev *dev, const char *str)
+ static int acm_stdio_start(struct stdio_dev *dev)
+ {
+ 	int ret;
++	ulong connect_start;
++	struct udevice *console_udc;
+ 
+ 	if (dev->priv) { /* function already exist */
+ 		return 0;
+ 	}
+ 
++	ret = uclass_get_device(UCLASS_USB_GADGET_GENERIC, 0, &console_udc);
++	if (ret)
++		return ret;
+ 	ret = g_dnl_register("usb_serial_acm");
+ 	if (ret)
+ 		return ret;
+@@ -638,7 +646,10 @@ static int acm_stdio_start(struct stdio_dev *dev)
+ 	else
+ 		return -ENODEV;
+ 
++	connect_start = get_timer(0);
+ 	while (!acm_connected(dev)) {
++		if (get_timer(connect_start) >= 5000)
++			break;
+ 		if (ctrlc())
+ 			return -ECANCELED;
+ 
+
+diff --git a/arch/arm/dts/sun8i-h2-plus-orangepi-zero-u-boot.dtsi b/arch/arm/dts/sun8i-h2-plus-orangepi-zero-u-boot.dtsi
+new file mode 100644
+--- /dev/null
++++ b/arch/arm/dts/sun8i-h2-plus-orangepi-zero-u-boot.dtsi
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0+
++#include "sunxi-u-boot.dtsi"
++/* Enable SPI NOR access in U-Boot proper. */
++&spi0 {
++	status = "okay";
++};

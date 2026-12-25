@@ -1,0 +1,60 @@
+dir /dev 0755 0 0
+dir /proc 0755 0 0
+dir /sys 0755 0 0
+dir /mnt 0755 0 0
+dir /bin 0755 0 0
+dir /sbin 0755 0 0
+dir /usr 0755 0 0
+dir /usr/bin 0755 0 0
+dir /usr/sbin 0755 0 0
+dir /tmp 0755 0 0
+nod /dev/console 0600 0 0 c 5 1
+file /bin/busybox @ROOTFS@/busybox 0755 0 0
+file /init @ROOTFS@/init 0755 0 0
+file /bin/menu @ROOTFS@/menu 0755 0 0
+slink /bin/sh busybox 0777 0 0
+slink /bin/gunzip /bin/busybox 0777 0 0
+slink /bin/zcat /bin/busybox 0777 0 0
+slink /usr/bin/unxz /bin/busybox 0777 0 0
+slink /usr/bin/xzcat /bin/busybox 0777 0 0
+slink /bin/gzip /bin/busybox 0777 0 0
+slink /usr/bin/clear /bin/busybox 0777 0 0
+slink /bin/cat /bin/busybox 0777 0 0
+slink /bin/cp /bin/busybox 0777 0 0
+slink /usr/bin/cut /bin/busybox 0777 0 0
+slink /bin/dd /bin/busybox 0777 0 0
+slink /bin/df /bin/busybox 0777 0 0
+slink /bin/echo /bin/busybox 0777 0 0
+slink /usr/bin/head /bin/busybox 0777 0 0
+slink /bin/ln /bin/busybox 0777 0 0
+slink /bin/ls /bin/busybox 0777 0 0
+slink /usr/bin/sha256sum /bin/busybox 0777 0 0
+slink /bin/mkdir /bin/busybox 0777 0 0
+slink /bin/mv /bin/busybox 0777 0 0
+slink /usr/bin/printf /bin/busybox 0777 0 0
+slink /bin/rm /bin/busybox 0777 0 0
+slink /bin/rmdir /bin/busybox 0777 0 0
+slink /bin/sleep /bin/busybox 0777 0 0
+slink /bin/sync /bin/busybox 0777 0 0
+slink /usr/bin/tee /bin/busybox 0777 0 0
+slink /usr/bin/test /bin/busybox 0777 0 0
+slink /bin/uname /bin/busybox 0777 0 0
+slink /usr/bin/wc /bin/busybox 0777 0 0
+slink /bin/sed /bin/busybox 0777 0 0
+slink /bin/vi /bin/busybox 0777 0 0
+slink /bin/grep /bin/busybox 0777 0 0
+slink /sbin/reboot /bin/busybox 0777 0 0
+slink /bin/ash /bin/busybox 0777 0 0
+slink /bin/cttyhack /bin/busybox 0777 0 0
+slink /sbin/blkid /bin/busybox 0777 0 0
+slink /sbin/blockdev /bin/busybox 0777 0 0
+slink /bin/dmesg /bin/busybox 0777 0 0
+slink /sbin/fdisk /bin/busybox 0777 0 0
+slink /usr/bin/hexdump /bin/busybox 0777 0 0
+slink /sbin/mke2fs /bin/busybox 0777 0 0
+slink /sbin/mkfs.ext2 /bin/busybox 0777 0 0
+slink /sbin/mkfs.vfat /bin/busybox 0777 0 0
+slink /bin/mount /bin/busybox 0777 0 0
+slink /bin/mountpoint /bin/busybox 0777 0 0
+slink /usr/bin/setsid /bin/busybox 0777 0 0
+slink /bin/umount /bin/busybox 0777 0 0

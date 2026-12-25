@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sys /sys
+/bin/busybox mount -t devtmpfs dev /dev
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin TERM=vt100
+# USB device controller (UDC) diagnostics, written to the UART0 console
+UDC=$(ls /sys/class/udc 2>/dev/null | head -1)
+udc_state() { echo "$(cat /sys/class/udc/$UDC/state 2>&1), $(cat /sys/class/udc/$UDC/current_speed 2>&1)"; }
+if [ -n "$UDC" ]; then
+  echo "[udc] $UDC: $(udc_state)" >/dev/console
+  dmesg | grep -i -E "musb|gadget|udc|g_serial|ttyGS|phy" | head -12 >/dev/console
+  # report every state change for 10 minutes (e.g. not attached -> default -> addressed -> configured)
+  ( p=; n=0; while [ $n -lt 600 ]; do s=$(udc_state)
+      [ "$s" = "$p" ] || { echo "[udc] $s" >/dev/console; p=$s; }
+      n=$((n+1)); sleep 1; done ) &
+else
+  echo "[udc] no USB device controller found" >/dev/console
+fi
+# second console on the USB gadget serial port (COM on the PC), if present
+( for i in 1 2 3 4 5 6 7 8 9 10; do [ -c /dev/ttyGS0 ] && break; sleep 1; done
+  if [ -c /dev/ttyGS0 ]; then
+    # g_serial binds long before userspace; drop and re-raise the D+ pull-up so the PC enumerates a fresh device
+    if [ -n "$UDC" ]; then echo disconnect > /sys/class/udc/$UDC/soft_connect; sleep 1; echo connect > /sys/class/udc/$UDC/soft_connect; fi
+    # setsid -c: the menu becomes session leader with ttyGS0 as controlling tty
+    while :; do setsid -c /bin/menu </dev/ttyGS0 >/dev/ttyGS0 2>&1; sleep 1; done
+  fi ) &
+exec </dev/console >/dev/console 2>&1
+sleep 2
+while :; do setsid -c /bin/menu; sleep 1; done

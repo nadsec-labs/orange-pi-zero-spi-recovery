@@ -4,6 +4,10 @@
 
 Technical research article | December 2026
 
+![SPI NOR recovery architecture overview](assets/project-overview.svg)
+
+[**Download firmware (v0.1.0)**](https://github.com/nadsec-labs/orange-pi-zero-spi-recovery/releases/tag/v0.1.0) | [Firmware sources and build](firmware/README.md) | [Flash procedure](firmware/README.md#flash-from-a-running-armbian-or-ubuntu-system-on-the-target) | [Experimental results](#8-quantitative-results)
+
 ## Abstract
 
 A conventional Orange Pi Zero installation couples the bootloader, kernel and user filesystem to removable microSD storage. A failed or corrupted card can therefore remove both the operating system and the means of diagnosing it. This work investigates the use of the board's existing 16-Mbit SPI NOR as an independent boot and maintenance substrate. The implementation combines a modified U-Boot 2024.01, an ARMv7 Linux kernel with an embedded BusyBox initramfs, and two serial-console paths. The complete recovery design must fit within 2,097,152 bytes while retaining a 64-KiB persistent U-Boot environment.
@@ -670,7 +674,7 @@ The design provides a compact route to maintenance for an existing board without
 
 The upstream versions establish the architecture and API behavior; they are not claimed to be the exact source revision of every local binary. The observed U-Boot banner is 2024.01-dirty; the earlier toolbox menu11 reports Linux 6.18.55 ARMv7. Source excerpts are from the implementation patches and scripts unless explicitly identified as reconstructed. U-Boot excerpts retain their original upstream licensing; the reference photograph has its own CC BY 2.0 attribution above.
 
-## Appendix A. Artifact integrity manifest
+## Appendix A. Experimental artifact integrity manifest
 
 | Artifact | Size (bytes) | Verified SHA-256 |
 |---|---:|---|
