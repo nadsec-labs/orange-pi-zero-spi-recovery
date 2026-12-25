@@ -1,5 +1,7 @@
 # A Self-Contained Linux Recovery System in the Orange Pi Zero SPI NOR
 
+> Scope: this report covers the original Orange Pi Zero H2+. For the comparative Sunxi study, see the [main article](../README.md), [Orange Pi PC2 case](pc2-case-study.md) and [H5 thermal appendix](thermal-appendix.md).
+
 **NadSec Labs | Embedded Linux**
 
 Technical research article | December 2026

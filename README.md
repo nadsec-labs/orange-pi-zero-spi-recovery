@@ -1,25 +1,49 @@
-# Orange Pi Zero: A Rescue System in 2 MiB
+# When the SD Card Fails: SPI-NOR Recovery on Allwinner Sunxi Boards
 
-![Orange Pi Zero SPI recovery architecture](assets/project-overview.svg)
+![Orange Pi Zero and PC2: common boot chain, different implementations](assets/07-sunxi-comparison.svg)
 
-![SoC](https://img.shields.io/badge/SoC-Allwinner_H2%2B-285b87)
-![Architecture](https://img.shields.io/badge/Architecture-ARMv7--A-285b87)
+![Platform](https://img.shields.io/badge/Platform-Allwinner_sunxi-285b87)
+![Architectures](https://img.shields.io/badge/Architectures-ARMv7--A_%7C_AArch64-285b87)
 ![SPI NOR](https://img.shields.io/badge/SPI_NOR-2_MiB-b7791f)
-![Linux](https://img.shields.io/badge/Linux-6.18.55-146f68)
-![Release](https://img.shields.io/badge/Release-v0.1.0_experimental-b7791f)
+![Release](https://img.shields.io/badge/Zero_release-v0.1.0_experimental-b7791f)
 
-A failed microSD card should not be the end of an Orange Pi Zero. If the board has its optional SPI NOR fitted, it already has a second place to boot from. The problem is that there are only 2 MiB available.
+A failed microSD card should not be the end of a single-board computer. Several Allwinner Sunxi boards can boot from SPI NOR, when the chip is fitted and the SoC and board support that boot path. A small recovery system in NOR can provide a way back into the device without relying on the card's operating system.
 
-This project builds a small Linux recovery system into that space. U-Boot provides the boot menu; a compressed kernel and BusyBox run from RAM. The regular operating system stays on external storage, while UART and USB CDC ACM provide maintenance consoles.
+Two boards illustrate the practical difference between a shared boot architecture and a portable firmware image: the original Orange Pi Zero (H2+, Cortex-A7) and the Orange Pi PC2 (H5, Cortex-A53). Both tested boards have 2 MiB of NOR, but their instruction sets, bootloader components, flash layout and hardware defects differ. Their images are **not interchangeable**.
+
+The following investigation documents the boot chain, flash budgeting, failures, corrective changes and physical observations. It separates the common design principles from the defects reproduced on either board. An appendix examines the H5 frequency and temperature regulation for sustained operation after recovery.
 
 ## Start here
 
-- [Download v0.1.0](https://github.com/nadsec-labs/orange-pi-zero-spi-recovery/releases/tag/v0.1.0) — compiled SPI image, SHA-256, and source archives.
-- [Flash from Armbian or Ubuntu](firmware/README.md#flash-from-a-running-armbian-or-ubuntu-system-on-the-target) — board identification, backup, explicit confirmation and readback verification.
-- [Build from source](firmware/README.md#compile-on-a-linux-host) — the U-Boot patches, kernel configuration, BusyBox and image assembly.
-- [Read the full technical report](docs/technical-report.md) — the hardware, code, failures and measured results.
+- [Orange Pi Zero v0.1.0](https://github.com/nadsec-labs/orange-pi-zero-spi-recovery/releases/tag/v0.1.0): compiled SPI image, SHA-256 and source archives. **Zero H2+ only.**
+- [Flash the Zero from Armbian or Ubuntu](firmware/README.md#flash-from-a-running-armbian-or-ubuntu-system-on-the-target): board identification, backup, explicit confirmation and readback verification.
+- [Build the Zero firmware](firmware/README.md#compile-on-a-linux-host): U-Boot patches, kernel, BusyBox and image assembly.
+- [Zero technical report](docs/technical-report.md): source-level and byte-level analysis.
+- [PC2 case study](docs/pc2-case-study.md): ARM64 layout, card detection, DRAM and reboot qualification.
+- [Appendix: H5 CPU and thermal policy](docs/thermal-appendix.md): OPP table, governors, configuration and observed temperature samples.
 
-## The hardware makes the rules
+## 1. What can be reused across Sunxi boards?
+
+The immutable BootROM first locates an acceptable loader on supported boot media. SPL brings up the memory controller and DRAM; U-Boot then applies its own boot policy. An AArch64 H5 build also incorporates TF-A BL31 for the Armv8-A firmware interface. A valid SD loader may take precedence over SPI; choosing a U-Boot menu entry is a later decision, not a way of changing BootROM priority.
+
+| Layer | Reusable principle | Board-dependent implementation |
+|---|---|---|
+| BootROM / SPL | Verify the actual boot source and early UART output | Boot media support, pinmux, DRAM parameters and loader format |
+| U-Boot | Independent local menu and bounded error handling | ARM32 vs ARM64, BL31, board defconfig, control FDT |
+| SPI NOR | Identify JEDEC ID, geometry; budget and verify every range | Fitted chip, capacity, erase size, environment offsets |
+| Kernel | RAM-resident recovery with an embedded initramfs | Architecture, compression, DTB, kernel driver selection |
+| USB / UART | Keep a maintenance path independent of external storage | PHY ownership, connector wiring and serial gadget support |
+| Sustained operation | Observe temperature and regulate workload/power when supported | OPP table, regulator, sensor, thermal cooling maps and cooling hardware |
+
+The firmware must be rebuilt and qualified per target, even when two boards have an identical NOR capacity. Upstream [Sunxi U-Boot documentation](https://docs.u-boot.org/en/latest/board/allwinner/sunxi.html) describes common image formats and the additional BL31 requirement for H5-class boards.
+
+## 2. A 2 MiB recovery system on the original Orange Pi Zero (H2+)
+
+![Orange Pi Zero SPI recovery architecture](assets/project-overview.svg)
+
+The Zero case builds U-Boot, a compressed Linux kernel and BusyBox into the fitted 2 MiB flash. UART and USB CDC ACM provide maintenance consoles; the regular OS stays on external storage.
+
+### The hardware makes the rules
 
 ![Original board reference](assets/board-reference.jpg)
 
@@ -45,7 +69,7 @@ The board reference is the upstream H2+ Orange Pi Zero DTS, not a generic H3 or 
 
 The BootROM selects a valid loader before U-Boot can apply its own boot policy. A valid SD bootloader can therefore bypass the SPI menu. The SPL configures DRAM, U-Boot reads the recovery kernel and Device Tree from NOR, and Linux runs without a root filesystem on the SD card.
 
-## How everything fits into 2 MiB
+### How everything fits into 2 MiB
 
 ![Flash layout and DRAM reconstruction](assets/03-spi-memory-map.svg)
 
@@ -57,7 +81,7 @@ The persistent U-Boot environment sits in the middle of the available flash. Rat
 | Linux + initramfs | 1,191,680 B | 1,347,584 B |
 | Device Tree | 30,371 B | 30,720 B |
 
-### The on-flash layout
+#### The on-flash layout
 
 | Start | End (exclusive) | Bytes | Contents |
 |---|---|---:|---|
@@ -85,9 +109,9 @@ The second destination is exactly 0x42000000 + 0x60000. This makes the two disco
 
 The [packer](firmware/pack.py) checks the ARM zImage magic 0x016F2818, FDT magic 0xD00DFEED, size limits and reconstruction before generating the public image. Its 64 KiB persistent environment window contains only 0xFF.
 
-## What broke along the way
+### What broke along the way
 
-### 1. A USB console should not decide whether the board boots
+#### 1. A USB console should not decide whether the board boots
 
 The initial 2026.07-based firmware was replaced by a patched U-Boot 2024.01. The original SPI backup contained the 2026.07 version markers but no usbacm string. The crash instruction was not recovered, so that incident cannot be attributed to the ACM loop.
 
@@ -132,7 +156,7 @@ The compiler turns the source comparison >= 5000 (0x1388) into an equivalent uns
 
 [Full source-line analysis, original firmware markers, and call sequence](docs/technical-report.md#312-failure-propagation-and-binary-level-verification-of-the-acm-patch).
 
-### 2. Booting from SPI does not guarantee that U-Boot can read SPI
+#### 2. Booting from SPI does not guarantee that U-Boot can read SPI
 
 The menu9 build reached the boot menu, but the Toolbox entry reported an invalid SPI bus (-19, ENODEV), followed by an attempted read, a data abort and reset.
 
@@ -169,7 +193,7 @@ The new FDT enables the controller, and the menu uses && so failed steps prevent
 
 [Full FDT extraction, source locations and error propagation](docs/technical-report.md#621-reconstructing-the-menu9-spi-failure-at-byte-level).
 
-### 3. Two USB roles competing for the same PHY
+#### 3. Two USB roles competing for the same PHY
 
 ![USB PHY ownership before and after the correction](assets/05-usb-phy-ownership.svg)
 
@@ -201,7 +225,7 @@ This confirms progression to the configured UDC state, not bidirectional termina
 
 [USB driver, PHY and userspace investigation](docs/technical-report.md#6-usb-role-arbitration-the-central-integration-problem).
 
-## Linux in RAM, not on the card
+### Linux in RAM, not on the card
 
 ![Recovery Linux runtime](assets/04-linux-runtime.svg)
 
@@ -226,7 +250,7 @@ CONFIG_USB_G_SERIAL=y
 
 The init script mounts proc, sysfs and devtmpfs, reports UDC state changes on UART and starts a second controlling-terminal session when /dev/ttyGS0 is available. The [toolbox menu](firmware/rootfs/menu) provides disk inventory, compressed backup, restore, boot-configuration repair, SD preparation, a sequential read test and a local shell. Write-oriented operations require separate qualification on sacrificial storage.
 
-## The physical boot evidence
+### The physical boot evidence
 
 The original menu13 run shows the actual load offsets and kernel transition:
 
@@ -250,7 +274,7 @@ The three CRC values matched for each region. SHA-256 checks and binary reconstr
 
 The capacity chart refers to experimental menu10/menu13; the compiled public v0.1.0 image has its own sizes and SHA-256, listed above and in the [build evidence](firmware/README.md#public-build-evidence-v010).
 
-## What has been tested
+### What has been tested
 
 | Check | Result |
 |---|---|
@@ -261,6 +285,77 @@ The capacity chart refers to experimental menu10/menu13; the compiled public v0.
 | USB console | Experimental UDC reached configured/high-speed; terminal data reliability remains to be qualified |
 
 The downloadable v0.1.0 image has not yet been flashed to physical hardware. Use the original Orange Pi Zero H2+ with a fitted 2 MiB MX25L1606E only; it is not an image for the Zero 2, Zero 2W, Zero 3 or PC2.
+
+## 3. Orange Pi PC2 (H5): the same approach on ARM64
+
+The PC2 uses the same broad recovery design, with separate board configuration and Armv8-A boot components. The fitted NOR returned JEDEC C2 20 15 during the physical programming run. The PC2 package uses an ARM64 U-Boot image with TF-A BL31 2.10.0, LZMA-compressed Linux Image and `booti`; the Zero uses an ARM32 zImage and `bootz`.
+
+![The different 2 MiB flash maps](assets/08-sunxi-flash-layout.svg)
+
+| Region | Zero H2+ public v0.1.0 | PC2 H5 experimental package |
+|---|---|---|
+| SPL / U-Boot | 0x000000–0x090000 | 0x000000–0x0B0000 |
+| Persistent environment | 0x0F0000–0x100000 (64 KiB) | 0x0B0000–0x0B8000 (32 KiB) |
+| Kernel | Split at environment | 0x0B8000–0x1FA000 (contiguous) |
+| DTB | 0x1E9000–0x1F0800 | 0x1FA000–0x200000 |
+| Image components | 549,408 / 1,191,680 / 30,371 B | 708,465 / 1,292,145 / 23,773 B |
+
+All boundaries are end-exclusive. On the final PC2 package the bootloader has 12,431 B spare, the compressed kernel 26,767 B and the FDT 803 B. The PC2 environment is preserved by the experimental zone-programming design. The Zero's public full-chip image instead starts with an erased environment.
+
+### A board-specific SD detection failure
+
+The tested PC2 had unreliable PF6 card detection. The correction removes the card-detection GPIO from the relevant MMC0 Device Tree nodes and enables the polled-card mechanism:
+
+~~~dts
+&mmc0 {
+    /delete-property/ cd-gpios;
+    broken-cd;
+};
+~~~
+
+The equivalent boot-time Linux FDT fixup changes the node `/soc/mmc@1c0f000` after kernel updates. The corrected SPI loader could then boot the external SD system. This is a fault observed on the particular PC2, not a reason to remove card-detect GPIOs from all Sunxi boards.
+
+### Separating a boot failure from loss of network access
+
+A first investigation associated post-reboot loss of SSH with DRAM operation at 672 MHz. Further testing showed an intermittent RTL8723BU USB Wi-Fi resume problem: reinitializing the driver restored operation. The initial freeze was therefore not established as a DRAM failure.
+
+The final SPL retained the Armbian reference DRAM setting of 504 MHz. This concerns the memory clock, not CPU frequency. Five successive software reboots succeeded, and the final memory test completed without observed errors at a sampled maximum of 77°C. The RAM exhaustion observed earlier was reproduced on SD boot and at 480 MHz CPU, using an oversized incompressible allocation on a board with about 970 MiB usable RAM. Those observations prevented a false attribution to SPI, DRAM or thermal throttling.
+
+The [detailed PC2 case study](docs/pc2-case-study.md) contains the measured capacities, card-detect fixup, reboot and memory-test boundaries. The experimental PC2 recovery toolbox itself has not completed physical runtime qualification; no PC2 firmware is offered for download here.
+
+## 4. General mechanisms versus observed board-specific faults
+
+| Finding | Evidence scope | Transferable lesson |
+|---|---|---|
+| Original U-Boot 2026.07 crash | Zero: version markers recovered, fault PC unavailable | Preserve boot traces before attributing a regression |
+| ACM startup wait | Upstream U-Boot code; patched and disassembled on Zero | Host-independent boot requires bounded console initialization |
+| SPI0 disabled / ENODEV / aborted read | Zero menu9, corrected menu10 | BootROM access does not prove U-Boot driver-model access; gate dependent operations on success |
+| MUSB/EHCI/OHCI share PHY0 | Zero DTB/config experiment | Check controller and PHY ownership against each board's topology |
+| Bootloader and kernel fit in 2 MiB | Both fitted boards, different layouts | Calculate actual packed sizes and margins; never transplant offsets |
+| PF6 card detection | Tested PC2 unit | Compare electrical symptom and DT description; avoid universal GPIO workarounds |
+| RTL8723BU warm-reboot issue | PC2 with external Wi-Fi adapter | Confirm UART/console state before treating network silence as a crash |
+| DRAM clock and memory saturation | PC2 | Separate memory controller timing, allocator pressure and CPU clock |
+| CPU temperature / DVFS | PC2 running full Armbian Linux | Qualify governor, OPP and thermal trip settings per SoC and board |
+
+## Appendix A. Protecting sustained operation: H5 thermal and CPU frequency regulation
+
+The recovery path addresses storage failure. A restored device intended for continuous operation also needs an operating point that its cooling and power delivery can sustain.
+
+On the PC2, the Linux CPUFreq policy changed from `ondemand` (480–1368 MHz) to `conservative` (480–1008 MHz). The five passive thermal trip points were lowered by 10°C, from 75–95°C to 65–85°C; the existing 105°C critical trip was left untouched. The thermal policy remained `step_wise`.
+
+![Four-core load temperature samples: before and after the PC2 policy](assets/09-pc2-thermal.svg)
+
+| Parameter | Before | After |
+|---|---:|---:|
+| Maximum requested CPU clock | 1368 MHz | 1008 MHz |
+| Highest allowed OPP nominal voltage | 1.40 V | 1.20 V |
+| First passive thermal trip | 75°C | 65°C |
+| Short-load maximum sampled temperature | 88°C | 80°C |
+
+The CPU frequency cap is 26.3% lower. In a first-order switching-power model, proportional to V²f at equal activity, the upper OPP change reduces the modeled dynamic component by about 46%. It is not a measurement of total SoC power, workload energy, junction degradation or lifetime. The short temperature runs differ in duration and are not a controlled endurance test.
+
+The [appendix](docs/thermal-appendix.md) records the exact settings, OPPs, sysfs interfaces, timing, configuration persistence and raw numeric samples. These settings apply to the PC2's full Armbian runtime. The minimal Zero recovery kernel has neither CPUFreq nor the Linux thermal framework enabled; its brief maintenance use does not establish a thermal policy for sustained deployment. Do not copy the PC2 voltage or trip settings to another SoC.
+
 
 ## The code and the paper
 
