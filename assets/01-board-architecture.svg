@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="883" viewBox="0 0 1120 883" role="img"><title>Orange Pi Zero functional hardware diagram</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 z" fill="#285b87"/></marker></defs><rect width="1120" height="883" fill="#f8fafc"/><text x="36" y="37" font-size="15" font-weight="700" fill="#285b87" text-anchor="start" font-family="Arial, Helvetica, sans-serif">NADSEC LABS  /  EMBEDDED SYSTEMS  /  01</text>
+<text x="36" y="76" font-size="31" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Orange Pi Zero | functional architecture</text>
+<text x="36" y="103" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Allwinner H2+ / shared sun8i devices; functional interconnect, not PCB routing</text>
+<polyline points="36,120 1084,120" fill="none" stroke="#9aaebc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="36" y="146" width="700" height="682" rx="13" fill="#ffffff" stroke="#285b87" stroke-width="2"/>
+<text x="60" y="178" font-size="20" font-weight="700" fill="#285b87" text-anchor="start" font-family="Arial, Helvetica, sans-serif">SUN8I SoC</text>
+<rect x="65" y="200" width="194" height="71" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="162" y="228" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">BootROM</text>
+<text x="162" y="251" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">immutable</text>
+<rect x="270" y="200" width="190" height="71" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="365" y="228" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">SPL / SRAM</text>
+<text x="365" y="251" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">early execution</text>
+<rect x="471" y="200" width="238" height="71" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="590" y="228" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Cortex-A7 / DDR</text>
+<text x="590" y="251" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">DRAM initialization</text>
+<polyline points="259,235 270,235" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="460,235 471,235" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="780" y="203" width="304" height="68" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="932" y="231" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">External DDR</text>
+<text x="932" y="254" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">512 MiB detected</text>
+<polyline points="709,235 780,235" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="290" width="644" height="50" rx="6" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="80" y="321" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">SPI0</text>
+<text x="280" y="321" font-size="16" font-weight="400" fill="#506576" text-anchor="start" font-family="Consolas, monospace">0x01c68000</text>
+<rect x="780" y="290" width="304" height="50" rx="6" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="795" y="311" font-size="18" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">SPI NOR / CS0</text>
+<text x="795" y="330" font-size="14" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">MX25L1606E · 2 MiB</text>
+<polyline points="709,315 780,315" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="352" width="644" height="50" rx="6" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="80" y="383" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">MMC0</text>
+<text x="280" y="383" font-size="16" font-weight="400" fill="#506576" text-anchor="start" font-family="Consolas, monospace">4-bit SD interface</text>
+<rect x="780" y="352" width="304" height="50" rx="6" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="795" y="373" font-size="18" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">microSD</text>
+<text x="795" y="392" font-size="14" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">external OS / recovery target</text>
+<polyline points="709,377 780,377" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="414" width="644" height="50" rx="6" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="80" y="445" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">MMC1</text>
+<text x="280" y="445" font-size="16" font-weight="400" fill="#506576" text-anchor="start" font-family="Consolas, monospace">SDIO</text>
+<rect x="780" y="414" width="304" height="50" rx="6" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="795" y="435" font-size="18" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">XR819</text>
+<text x="795" y="454" font-size="14" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Wi-Fi device in DTS</text>
+<polyline points="709,439 780,439" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="476" width="644" height="50" rx="6" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="80" y="507" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">UART0</text>
+<text x="280" y="507" font-size="16" font-weight="400" fill="#506576" text-anchor="start" font-family="Consolas, monospace">115200 baud</text>
+<rect x="780" y="476" width="304" height="50" rx="6" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="795" y="497" font-size="18" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">UART console</text>
+<text x="795" y="516" font-size="14" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">independent diagnostics</text>
+<polyline points="709,501 780,501" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="538" width="644" height="50" rx="6" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="80" y="569" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GPIO PA17</text>
+<text x="280" y="569" font-size="16" font-weight="400" fill="#506576" text-anchor="start" font-family="Consolas, monospace">active high</text>
+<rect x="780" y="538" width="304" height="50" rx="6" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="795" y="559" font-size="18" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Red status LED</text>
+<text x="795" y="578" font-size="14" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">SPL status indication</text>
+<polyline points="709,563 780,563" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="608" width="185" height="64" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="157.5" y="636" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">MUSB</text>
+<text x="157.5" y="659" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c19000</text>
+<rect x="263" y="608" width="185" height="64" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="355.5" y="636" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">EHCI0 / OHCI0</text>
+<text x="355.5" y="659" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">host controllers</text>
+<rect x="513" y="608" width="196" height="64" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="611" y="636" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">USB PHY 0</text>
+<text x="611" y="659" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">shared resource</text>
+<polyline points="157,672 157,690 501,690 501,640 513,640" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="448,640 513,640" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="780" y="608" width="304" height="64" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="932" y="636" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">OTG / device</text>
+<text x="932" y="659" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">USB serial path</text>
+<polyline points="709,640 780,640" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="737" width="383" height="60" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="256.5" y="765" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">EHCI1 / OHCI1</text>
+<text x="256.5" y="788" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">host controllers</text>
+<rect x="513" y="737" width="196" height="60" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="611" y="765" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">USB PHY 1</text>
+<text x="611" y="788" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">separate resource</text>
+<polyline points="448,767 513,767" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="780" y="737" width="304" height="60" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="932" y="765" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">USB host</text>
+<text x="932" y="788" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">external storage path</text>
+<polyline points="709,767 780,767" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="36" y="856" font-size="15" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Basis: upstream board DTS + compiled DTB analysis; no PCB-level measurement.</text></svg>

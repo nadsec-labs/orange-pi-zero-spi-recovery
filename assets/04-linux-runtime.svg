@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" role="img"><title>Runtime services and the two terminal sessions</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 z" fill="#285b87"/></marker></defs><rect width="1120" height="560" fill="#f8fafc"/><text x="36" y="37" font-size="15" font-weight="700" fill="#285b87" text-anchor="start" font-family="Arial, Helvetica, sans-serif">NADSEC LABS  /  EMBEDDED SYSTEMS  /  04</text>
+<text x="36" y="76" font-size="31" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Recovery Linux runtime</text>
+<text x="36" y="103" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Built-in initramfs; no external root filesystem or kernel modules.</text>
+<polyline points="36,120 1084,120" fill="none" stroke="#9aaebc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="400" y="146" width="320" height="70" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="560" y="174" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">PID 1: /init</text>
+<text x="560" y="197" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">BusyBox shell</text>
+<polyline points="560,216 560,245 170,245 170,270" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="560,245 430,245 430,270" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="560,245 690,245 690,270" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="560,245 950,245 950,270" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="45" y="270" width="250" height="74" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="170" y="298" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Virtual filesystems</text>
+<text x="170" y="321" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">proc / sysfs / devtmpfs</text>
+<rect x="305" y="270" width="250" height="74" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="430" y="298" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">UART menu</text>
+<text x="430" y="321" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">/dev/console</text>
+<rect x="565" y="270" width="250" height="74" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="690" y="298" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">UDC monitor</text>
+<text x="690" y="321" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">/sys/class/udc</text>
+<rect x="825" y="270" width="250" height="74" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="950" y="298" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">ACM terminal loop</text>
+<text x="950" y="321" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">wait for /dev/ttyGS0</text>
+<polyline points="690,344 690,378 430,378 430,344" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
+<polyline points="430,344 430,418 560,418 560,431" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="950,344 950,418 560,418 560,431" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="360" y="431" width="400" height="70" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="560" y="459" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Maintenance menu</text>
+<text x="560" y="482" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">shared operation lock</text>
+<text x="36" y="536" font-size="15" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">UART is the independent diagnostic path. UDC state does not establish terminal data integrity.</text></svg>

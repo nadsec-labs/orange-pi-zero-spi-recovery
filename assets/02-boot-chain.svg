@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="735" viewBox="0 0 1120 735" role="img"><title>BootROM and U-Boot boot chain</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 z" fill="#285b87"/></marker></defs><rect width="1120" height="735" fill="#f8fafc"/><text x="36" y="37" font-size="15" font-weight="700" fill="#285b87" text-anchor="start" font-family="Arial, Helvetica, sans-serif">NADSEC LABS  /  EMBEDDED SYSTEMS  /  02</text>
+<text x="36" y="76" font-size="31" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Two-stage boot selection</text>
+<text x="36" y="103" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">BootROM chooses the loader; U-Boot chooses the operating-system target.</text>
+<polyline points="36,120 1084,120" fill="none" stroke="#9aaebc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="405" y="146" width="310" height="65" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="560" y="174" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Power on / BootROM</text>
+<text x="560" y="197" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">select a valid boot image</text>
+<polyline points="560,211 560,231 210,231 210,253" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="560,231 846,231 846,253" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="58" y="253" width="304" height="68" rx="10" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="210" y="281" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">SD loader selected</text>
+<text x="210" y="304" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">if recognized before SPI</text>
+<rect x="694" y="253" width="304" height="68" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="846" y="281" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">SPI-resident SPL</text>
+<text x="846" y="304" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">DDR initialization</text>
+<polyline points="210,321 210,363" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="58" y="363" width="304" height="68" rx="10" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="210" y="391" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Existing SD boot chain</text>
+<text x="210" y="414" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">custom SPI menu bypassed</text>
+<polyline points="846,321 846,363" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="694" y="363" width="304" height="68" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="846" y="391" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">U-Boot menu10</text>
+<text x="846" y="414" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">persistent boot policy</text>
+<polyline points="846,431 846,468 195,468 195,504" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="846,468 535,468 535,504" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="846,468 875,468 875,504" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="50" y="504" width="290" height="70" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="195" y="532" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">SD system</text>
+<text x="195" y="555" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">external Linux</text>
+<rect x="390" y="504" width="290" height="70" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="535" y="532" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">USB system</text>
+<text x="535" y="555" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">candidate boot target</text>
+<rect x="730" y="504" width="290" height="70" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="875" y="532" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">SPI toolbox</text>
+<text x="875" y="555" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">zImage + DTB</text>
+<polyline points="875,574 875,606" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="730" y="606" width="290" height="70" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="875" y="634" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">RAM-resident Linux</text>
+<text x="875" y="657" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">UART + gadget session</text>
+<text x="36" y="711" font-size="15" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">SPI bootstrap and toolbox boot observed; external boot variants require separate qualification.</text></svg>

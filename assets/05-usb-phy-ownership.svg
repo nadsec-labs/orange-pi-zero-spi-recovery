@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="656" viewBox="0 0 1120 656" role="img"><title>USB physical ownership changes, menu12 vs menu13</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 z" fill="#285b87"/></marker></defs><rect width="1120" height="656" fill="#f8fafc"/><text x="36" y="37" font-size="15" font-weight="700" fill="#285b87" text-anchor="start" font-family="Arial, Helvetica, sans-serif">NADSEC LABS  /  EMBEDDED SYSTEMS  /  05</text>
+<text x="36" y="76" font-size="31" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">USB PHY ownership | compiled DTB and Kconfig</text>
+<text x="36" y="103" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Both kernel role mode and host-controller status changed from menu12 to menu13.</text>
+<polyline points="36,120 1084,120" fill="none" stroke="#9aaebc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="36" y="147" width="508" height="451" rx="12" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="56" y="180" font-size="23" font-weight="700" fill="#b7791f" text-anchor="start" font-family="Arial, Helvetica, sans-serif">menu12</text>
+<text x="56" y="205" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">MUSB dual-role build</text>
+<rect x="56" y="231" width="198" height="62" rx="10" fill="#eaf2f8" stroke="#285b87" stroke-width="1.5"/>
+<text x="155" y="259" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">MUSB</text>
+<text x="155" y="282" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c19000</text>
+<polyline points="254,262 386,262 386,334 403,334" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="56" y="303" width="198" height="62" rx="10" fill="#eaf2f8" stroke="#285b87" stroke-width="1.5"/>
+<text x="155" y="331" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">EHCI0</text>
+<text x="155" y="354" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c1a000</text>
+<polyline points="254,334 386,334 386,334 403,334" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="56" y="375" width="198" height="62" rx="10" fill="#eaf2f8" stroke="#285b87" stroke-width="1.5"/>
+<text x="155" y="403" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">OHCI0</text>
+<text x="155" y="426" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c1a400</text>
+<polyline points="254,406 386,406 386,334 403,334" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="403" y="298" width="121" height="72" rx="10" fill="#fff2d6" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="463.5" y="326" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">PHY 0</text>
+<text x="463.5" y="349" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">OTG</text>
+<rect x="56" y="471" width="198" height="62" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="155" y="499" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">EHCI1 / OHCI1</text>
+<text x="155" y="522" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">host controllers</text>
+<rect x="403" y="471" width="121" height="62" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="463.5" y="499" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">PHY 1</text>
+<text x="463.5" y="522" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">host</text>
+<polyline points="254,502 403,502" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="56" y="574" font-size="17" font-weight="700" fill="#b7791f" text-anchor="start" font-family="Arial, Helvetica, sans-serif">UDC: not attached, UNKNOWN</text>
+<rect x="576" y="147" width="508" height="451" rx="12" fill="#ffffff" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="596" y="180" font-size="23" font-weight="700" fill="#146f68" text-anchor="start" font-family="Arial, Helvetica, sans-serif">menu13</text>
+<text x="596" y="205" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">MUSB peripheral-only build</text>
+<rect x="596" y="231" width="198" height="62" rx="10" fill="#eaf2f8" stroke="#285b87" stroke-width="1.5"/>
+<text x="695" y="259" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">MUSB</text>
+<text x="695" y="282" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c19000</text>
+<polyline points="794,262 926,262 926,334 943,334" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="596" y="303" width="198" height="62" rx="10" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="695" y="331" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">EHCI0</text>
+<text x="695" y="354" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c1a000</text>
+<text x="804" y="340" font-size="15" font-weight="700" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">disabled</text>
+<rect x="596" y="375" width="198" height="62" rx="10" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="695" y="403" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">OHCI0</text>
+<text x="695" y="426" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">0x01c1a400</text>
+<text x="804" y="412" font-size="15" font-weight="700" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">disabled</text>
+<rect x="943" y="298" width="121" height="72" rx="10" fill="#e0f4ee" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="1003.5" y="326" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">PHY 0</text>
+<text x="1003.5" y="349" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">OTG</text>
+<rect x="596" y="471" width="198" height="62" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="695" y="499" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">EHCI1 / OHCI1</text>
+<text x="695" y="522" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">host controllers</text>
+<rect x="943" y="471" width="121" height="62" rx="10" fill="#eaf2f8" stroke="#9aaebc" stroke-width="1.5"/>
+<text x="1003.5" y="499" font-size="19" font-weight="700" fill="#192c3c" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">PHY 1</text>
+<text x="1003.5" y="522" font-size="15" font-weight="400" fill="#506576" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">host</text>
+<polyline points="794,502 943,502" fill="none" stroke="#285b87" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="596" y="574" font-size="17" font-weight="700" fill="#146f68" text-anchor="start" font-family="Arial, Helvetica, sans-serif">UDC: configured, high-speed</text>
+<text x="36" y="632" font-size="15" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Causal isolation requires testing the two variables independently. Same init script in both builds.</text></svg>

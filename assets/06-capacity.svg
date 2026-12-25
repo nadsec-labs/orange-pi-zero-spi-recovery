@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="535" viewBox="0 0 1120 535" role="img"><title>Measured component utilization</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 z" fill="#285b87"/></marker></defs><rect width="1120" height="535" fill="#f8fafc"/><text x="36" y="37" font-size="15" font-weight="700" fill="#285b87" text-anchor="start" font-family="Arial, Helvetica, sans-serif">NADSEC LABS  /  EMBEDDED SYSTEMS  /  06</text>
+<text x="36" y="76" font-size="31" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Firmware capacity | measured binary sizes</text>
+<text x="36" y="103" font-size="17" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Each bar uses its own assigned read capacity; the DTB is the tightest window.</text>
+<polyline points="36,120 1084,120" fill="none" stroke="#9aaebc" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40" y="173" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">SPL + U-Boot menu10</text>
+<text x="1080" y="173" font-size="16" font-weight="400" fill="#192c3c" text-anchor="end" font-family="Consolas, monospace">549,424 / 589,824 bytes</text>
+<rect x="40" y="185" width="1040" height="32" rx="4" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<rect x="40" y="185" width="968.7651909722222" height="32" rx="4" fill="#285b87" stroke="none" stroke-width="0"/>
+<text x="52" y="208" font-size="19" font-weight="700" fill="#ffffff" text-anchor="start" font-family="Arial, Helvetica, sans-serif">93.15%</text>
+<text x="1080" y="240" font-size="16" font-weight="700" fill="#506576" text-anchor="end" font-family="Arial, Helvetica, sans-serif">40,400 B remaining</text>
+<text x="40" y="282" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">zImage menu13</text>
+<text x="1080" y="282" font-size="16" font-weight="400" fill="#192c3c" text-anchor="end" font-family="Consolas, monospace">1,189,984 / 1,347,584 bytes</text>
+<rect x="40" y="294" width="1040" height="32" rx="4" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<rect x="40" y="294" width="918.3719604863221" height="32" rx="4" fill="#285b87" stroke="none" stroke-width="0"/>
+<text x="52" y="317" font-size="19" font-weight="700" fill="#ffffff" text-anchor="start" font-family="Arial, Helvetica, sans-serif">88.30%</text>
+<text x="1080" y="349" font-size="16" font-weight="700" fill="#506576" text-anchor="end" font-family="Arial, Helvetica, sans-serif">157,600 B remaining</text>
+<text x="40" y="391" font-size="19" font-weight="700" fill="#192c3c" text-anchor="start" font-family="Arial, Helvetica, sans-serif">DTB menu13</text>
+<text x="1080" y="391" font-size="16" font-weight="400" fill="#192c3c" text-anchor="end" font-family="Consolas, monospace">30,371 / 30,720 bytes</text>
+<rect x="40" y="403" width="1040" height="32" rx="4" fill="#e6ebef" stroke="#9aaebc" stroke-width="1.5"/>
+<rect x="40" y="403" width="1028.1848958333333" height="32" rx="4" fill="#b7791f" stroke="none" stroke-width="0"/>
+<text x="52" y="426" font-size="19" font-weight="700" fill="#ffffff" text-anchor="start" font-family="Arial, Helvetica, sans-serif">98.86%</text>
+<text x="1080" y="458" font-size="16" font-weight="700" fill="#b7791f" text-anchor="end" font-family="Arial, Helvetica, sans-serif">349 B remaining</text>
+<text x="40" y="511" font-size="15" font-weight="400" fill="#506576" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Measured sizes and assigned windows; spare capacity in another window cannot be used implicitly.</text></svg>
